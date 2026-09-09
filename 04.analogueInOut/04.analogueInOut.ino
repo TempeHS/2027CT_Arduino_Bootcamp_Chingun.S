@@ -42,9 +42,21 @@ const int LED_PIN = 6;     // Grove LED on D6 (PWM)
 const int BUZZER_PIN = 5;  // Grove Buzzer on D5 (PWM)
 
 void setup() {
-
+  Serial.println(7 / 2);        // prediction: ?
+  Serial.println(7.0 / 2);      // prediction: ?
+  Serial.println(2 + 3 * 4);    // prediction: ?
+  Serial.println((2 + 3) * 4);  // prediction: ?
+  Serial.println(7 % 3);        // prediction: ?
+  Serial.begin(115200);
+  // note: analogue pins need NO pinMode for reading
 }
 
 void loop() {
-
+  noTone(BUZZER_PIN);      // silence
+  delay(500);
+  analogWrite(LED_PIN, 127);   // 50 percent duty
+  delay(1000);
+  int value = analogRead(POT_PIN);
+  Serial.println(value);
+  delay(50);
 }

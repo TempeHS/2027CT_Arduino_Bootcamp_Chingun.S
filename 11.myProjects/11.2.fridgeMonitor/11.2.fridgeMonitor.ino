@@ -1,5 +1,5 @@
 /*
-  Author: 
+  Author:
   Learning Intention: Students will build a monitoring system that watches
   conditions and raises alerts, like the guardian inside a smart fridge
 
@@ -29,10 +29,40 @@
   Suggested Grove ports: Light A3, Buzzer D5, LED D6
 */
 
-void setup() {
+const int LIGHT_SENSOR_PIN = A3;
+const int LED_PIN = 6;
 
+// Calibration: closed/dark = about 100, open/bright = about 300.
+const int LIGHT_THRESHOLD = 200;
+const unsigned long OPEN_TIME_LIMIT = 10000;
+
+unsigned long lightStartedAt = 0;
+bool lightIsBright = false;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
 }
 
 void loop() {
+  int lightLevel = analogRead(LIGHT_SENSOR_PIN);
+  bool doorIsOpen = lightLevel > LIGHT_THRESHOLD;
 
+  Serial.print(lightLevel);
+  Serial.print(",");
+  Serial.println(doorIsOpen ? 1 : 0);
+
+  if (doorIsOpen) {
+    if (!lightIsBright) {
+      lightStartedAt = millis();
+      lightIsBright = true;
+    }
+
+    if (millis() - lightStartedAt >= OPEN_TIME_LIMIT) {
+      digitalWrite(LED_PIN, HIGH);
+    }
+  } else {
+    lightIsBright = false;
+    digitalWrite(LED_PIN, LOW);
+  }
 }
